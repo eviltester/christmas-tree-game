@@ -109,6 +109,28 @@ const hints = {
   save: ['Use Save on a worker in danger, a falling bauble or a bonus target.', '#ffdd88'],
   fix: ['Use Fix on a cracked or dark decoration.', '#8fe4bc'],
 };
+const toolMoves = {
+  whack: [
+    { transform: 'none' },
+    { transform: 'rotate(-28deg)', offset: .34 },
+    { transform: 'translateY(3px) rotate(62deg)', offset: .52 },
+    { transform: 'rotate(-8deg)', offset: .76 },
+    { transform: 'none' },
+  ],
+  save: [
+    { transform: 'none' },
+    { transform: 'rotate(-22deg)' },
+    { transform: 'rotate(15deg)' },
+    { transform: 'rotate(-12deg)' },
+    { transform: 'none' },
+  ],
+  fix: [
+    { transform: 'none' },
+    { transform: 'rotate(62deg)', offset: .58 },
+    { transform: 'rotate(-9deg)', offset: .84 },
+    { transform: 'none' },
+  ],
+};
 
 const preferredDifficulty = read(DIFFICULTY_KEY);
 const initialDifficulty = Object.hasOwn(DIFFICULTIES, preferredDifficulty) ? preferredDifficulty : 'normal';
@@ -140,12 +162,32 @@ function highlightTool(tool) {
   for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
 }
 
-function updateTool(tool, sound = false) {
+function updateTool(tool) {
   selected = tool;
   keyboardTarget = null;
   canvas.style.cursor = cursors[tool];
   highlightTool(selected);
-  if (sound) audio.play('select');
+}
+
+function animateTool(button) {
+  if (reduceMotion.matches) return;
+  const icon = button.querySelector('canvas');
+  const label = button.querySelector('.tool-label');
+  for (const animation of button.getAnimations({ subtree: true })) animation.cancel();
+  const timing = { duration: 560, easing: 'ease-in-out' };
+  icon.animate(toolMoves[button.dataset.tool], timing);
+  label.animate([
+    { transform: 'none' },
+    { transform: 'translateY(-1px) scale(1.09)' },
+    { transform: 'none' },
+  ], timing);
+}
+
+function selectTool(button) {
+  audio.unlock();
+  updateTool(button.dataset.tool);
+  audio.play('select');
+  animateTool(button);
 }
 
 function showToast(text, duration = 1.18, alarm = false) {
@@ -402,8 +444,7 @@ document.addEventListener('keydown', (event) => {
   }
   if (['1', '2', '3'].includes(event.key)) {
     event.preventDefault();
-    audio.unlock();
-    updateTool(tools[Number(event.key) - 1].dataset.tool, true);
+    selectTool(tools[Number(event.key) - 1]);
     if (game.playable && !paused) canvas.focus({ preventScroll: true });
   } else if (event.key === 'Escape' && (game.playable || game.phase === 'raising')) {
     event.preventDefault();
@@ -416,11 +457,15 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-for (const button of tools) button.addEventListener('click', () => {
-  audio.unlock();
-  updateTool(button.dataset.tool, true);
-  updateUI();
-});
+for (const button of tools) {
+  button.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'touch') animateTool(button);
+  });
+  button.addEventListener('click', () => {
+    selectTool(button);
+    updateUI();
+  });
+}
 action.addEventListener('click', performAction);
 for (const button of difficultyButtons) button.addEventListener('click', () => {
   if (game.phase === 'menu' && button.dataset.difficulty !== game.difficulty) showMenu(button.dataset.difficulty);
