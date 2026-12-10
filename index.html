@@ -16,10 +16,17 @@
         <h1>Christmas Tree <span>Light Up</span></h1>
         <p>Light the tree. Save the crew. Beat the clock.</p>
       </div>
-      <div class="utility">
-        <button type="button" id="help" aria-label="How to play" title="How to play">?</button>
-        <button type="button" id="mute" aria-label="Mute sound" title="Mute sound" aria-pressed="false"><canvas width="16" height="16" data-icon="sound" aria-hidden="true"></canvas></button>
-        <button type="button" id="pause" aria-label="Pause" title="Pause" disabled><canvas width="16" height="16" data-icon="pause" aria-hidden="true"></canvas></button>
+      <div class="utility-panel">
+        <div class="utility">
+          <button type="button" id="help" aria-label="How to play" title="How to play">?</button>
+          <button type="button" id="mute" aria-label="Mute sound" title="Mute sound" aria-pressed="false"><canvas width="16" height="16" data-icon="sound" aria-hidden="true"></canvas></button>
+          <button type="button" id="pause" aria-label="Pause" title="Pause" disabled><canvas width="16" height="16" data-icon="pause" aria-hidden="true"></canvas></button>
+        </div>
+        <div class="tool-placement" role="radiogroup" aria-label="Tool placement">
+          <label><input class="sr-only" type="radio" name="tool-placement" value="screen" checked><span>Screen</span></label>
+          <label><input class="sr-only" type="radio" name="tool-placement" value="both"><span>Both</span></label>
+          <label><input class="sr-only" type="radio" name="tool-placement" value="bottom"><span>Bottom</span></label>
+        </div>
       </div>
     </header>
 
@@ -40,7 +47,7 @@
       <div class="deck">
         <div class="screen" id="screen">
           <canvas id="field" width="360" height="244" tabindex="0" aria-label="Christmas tree playfield. Choose a tool and use it on a target. With keyboard focus, use arrow keys to select a target and Enter to act."></canvas>
-          <div class="tool-rack" role="group" aria-label="Tools">
+          <div class="tool-rack" role="group" aria-label="On-screen tools">
             <button class="tool tool-whack" type="button" data-tool="whack" aria-label="Whack" aria-keyshortcuts="1" aria-pressed="false">
               <canvas width="16" height="16" data-icon="whack" aria-hidden="true"></canvas>
               <span class="tool-label" aria-hidden="true">Whack</span>
@@ -69,6 +76,7 @@
           </div>
           <div class="toast" id="toast" aria-hidden="true" hidden></div>
         </div>
+        <div class="bottom-tools" id="bottom-tools" role="group" aria-label="Tools below the playfield" hidden></div>
       </div>
 
       <div class="instruction" id="play-hint"><i id="hint-light" aria-hidden="true"></i><span id="hint">Choose a tool, then use it on a target.</span></div>

@@ -4,6 +4,7 @@ import { AttractDemo } from './attract.mjs';
 
 const MUTE_KEY = 'christmas-tree-arcade-muted';
 const DIFFICULTY_KEY = 'christmas-tree-light-up-difficulty';
+const TOOL_PLACEMENT_KEY = 'christmas-tree-light-up-tool-placement';
 const ATTRACT_IDLE_SECONDS = 30;
 const byId = (id) => document.getElementById(id);
 
@@ -86,8 +87,13 @@ const game = new Game();
 const audio = new Chiptune();
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const toolRack = document.querySelector('.tool-rack');
-const tools = [...toolRack.querySelectorAll('[data-tool]')];
-const cursors = Object.fromEntries(tools.map(({ dataset }) => [dataset.tool, toolCursor(dataset.tool)]));
+const bottomToolRack = byId('bottom-tools');
+const screenTools = [...toolRack.querySelectorAll('[data-tool]')];
+const bottomTools = screenTools.map(button => button.cloneNode(true));
+bottomToolRack.append(...bottomTools);
+const tools = [...screenTools, ...bottomTools];
+const cursors = Object.fromEntries(screenTools.map(({ dataset }) => [dataset.tool, toolCursor(dataset.tool)]));
+const placementOptions = [...document.querySelectorAll('input[name="tool-placement"]')];
 const mapArtwork = byId('progress-map');
 const mapPhases = [...document.querySelectorAll('.route-phases span')];
 const guide = byId('guide');
@@ -134,6 +140,8 @@ const toolMoves = {
 
 const preferredDifficulty = read(DIFFICULTY_KEY);
 const initialDifficulty = Object.hasOwn(DIFFICULTIES, preferredDifficulty) ? preferredDifficulty : 'normal';
+const preferredPlacement = read(TOOL_PLACEMENT_KEY);
+let toolPlacement = placementOptions.find(input => input.value === preferredPlacement)?.value ?? 'screen';
 let selected = 'whack';
 let paused = false;
 let bonusEarned = 0;
@@ -160,6 +168,13 @@ function updateMute() {
 
 function highlightTool(tool) {
   for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
+}
+
+function updateToolPlacement() {
+  const finished = ['victory', 'timeout', 'felled'].includes(game.phase);
+  toolRack.hidden = finished || toolPlacement === 'bottom';
+  bottomToolRack.hidden = finished || toolPlacement === 'screen';
+  toolRack.inert = bottomToolRack.inert = Boolean(attract);
 }
 
 function updateTool(tool) {
@@ -251,8 +266,7 @@ function updateOverlay() {
   overlay.classList.toggle('defeat', defeated);
   overlay.classList.toggle('attract', Boolean(attract));
   overlay.classList.toggle('airborne', Boolean(attract?.demo.lesson.airborne));
-  toolRack.hidden = final || defeated;
-  toolRack.inert = Boolean(attract);
+  updateToolPlacement();
   if (attract) highlightTool(attract.demo.tool);
   byId('play-hint').hidden = final || defeated || Boolean(attract);
   if (final || defeated) {
@@ -444,7 +458,9 @@ document.addEventListener('keydown', (event) => {
   }
   if (['1', '2', '3'].includes(event.key)) {
     event.preventDefault();
-    selectTool(tools[Number(event.key) - 1]);
+    const index = Number(event.key) - 1;
+    selectTool(toolPlacement === 'bottom' ? bottomTools[index] : screenTools[index]);
+    if (toolPlacement === 'both') animateTool(bottomTools[index]);
     if (game.playable && !paused) canvas.focus({ preventScroll: true });
   } else if (event.key === 'Escape' && (game.playable || game.phase === 'raising')) {
     event.preventDefault();
@@ -464,6 +480,14 @@ for (const button of tools) {
   button.addEventListener('click', () => {
     selectTool(button);
     updateUI();
+  });
+}
+for (const input of placementOptions) {
+  input.checked = input.value === toolPlacement;
+  input.addEventListener('change', () => {
+    toolPlacement = input.value;
+    write(TOOL_PLACEMENT_KEY, toolPlacement);
+    updateToolPlacement();
   });
 }
 action.addEventListener('click', performAction);
