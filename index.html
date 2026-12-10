@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111925">
+  <title>Christmas Tree Light Up</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <h1>Christmas Tree <span>Light Up</span></h1>
+        <p>Light the tree. Save the crew. Beat the clock.</p>
+      </div>
+      <div class="utility">
+        <button type="button" id="help" aria-label="How to play" title="How to play">?</button>
+        <button type="button" id="mute" aria-label="Mute sound" title="Mute sound" aria-pressed="false"><canvas width="16" height="16" data-icon="sound" aria-hidden="true"></canvas></button>
+        <button type="button" id="pause" aria-label="Pause" title="Pause" disabled><canvas width="16" height="16" data-icon="pause" aria-hidden="true"></canvas></button>
+      </div>
+    </header>
+
+    <section class="arcade" aria-label="Game">
+      <header class="hud">
+        <div class="stage-readout">
+          <span class="caption" id="stage-count">Stage 1 of 16</span>
+          <h2 id="tree-name">Cabin Fir</h2>
+        </div>
+        <div class="progress-readout">
+          <div class="progress-label"><canvas width="16" height="16" data-icon="star" aria-hidden="true"></canvas><span id="ready-text">0 of 8 ready</span></div>
+          <progress id="ready" aria-label="Working decorations" value="0" max="8"></progress>
+        </div>
+        <div class="number-readout score-readout"><span class="caption">Score</span><output id="score">0</output></div>
+        <div class="number-readout clock-readout"><span class="caption">Time left</span><output id="clock" role="timer" aria-live="off">1:05</output></div>
+      </header>
+
+      <div class="deck">
+        <div class="screen" id="screen">
+          <canvas id="field" width="360" height="244" tabindex="0" aria-label="Christmas tree playfield. Choose a tool and use it on a target. With keyboard focus, use arrow keys to select a target and Enter to act."></canvas>
+          <div class="tool-rack" role="group" aria-label="Tools">
+            <button class="tool tool-whack" type="button" data-tool="whack" aria-label="Whack" aria-keyshortcuts="1" aria-pressed="false">
+              <canvas width="16" height="16" data-icon="whack" aria-hidden="true"></canvas>
+            </button>
+            <button class="tool tool-save" type="button" data-tool="save" aria-label="Save" aria-keyshortcuts="2" aria-pressed="false">
+              <canvas width="16" height="16" data-icon="save" aria-hidden="true"></canvas>
+            </button>
+            <button class="tool tool-fix" type="button" data-tool="fix" aria-label="Fix" aria-keyshortcuts="3" aria-pressed="false">
+              <canvas width="16" height="16" data-icon="fix" aria-hidden="true"></canvas>
+            </button>
+          </div>
+          <div class="overlay" id="overlay">
+            <div class="card">
+              <h3 id="overlay-title">Choose difficulty</h3>
+              <p id="overlay-reason" hidden></p>
+              <p id="overlay-copy">The original arcade challenge.</p>
+              <div id="difficulty-picker" class="difficulty-picker" role="group" aria-label="Game difficulty">
+                <button type="button" data-difficulty="easy" aria-pressed="false">Easy</button>
+                <button type="button" data-difficulty="normal" aria-pressed="true">Normal</button>
+                <button type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+              </div>
+              <button type="button" class="primary" id="action">Play Game <span aria-hidden="true">▶</span></button>
+            </div>
+          </div>
+          <div class="toast" id="toast" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+
+      <div class="instruction" id="play-hint"><i id="hint-light" aria-hidden="true"></i><span id="hint">Choose a tool, then use it on a target.</span></div>
+    </section>
+
+    <footer class="route" aria-label="Campaign progress">
+      <div class="route-map">
+        <canvas id="progress-map" width="640" height="48" aria-hidden="true"></canvas>
+        <div class="route-phases" aria-hidden="true">
+          <span aria-current="step">I</span><span>II</span><span>III</span><span>IV</span>
+        </div>
+        <p class="sr-only" id="route-position">Stage 1 of 16, Pass I</p>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">How to play</h2>
+    <p>Make every decoration shine and finish any rescues before time runs out.</p>
+    <dl>
+      <dt>Whack <kbd>1</kbd></dt><dd>Chase animals away and stop goblins before they chop down the tree.</dd>
+      <dt>Save <kbd>2</kbd></dt><dd>Tap a slipping worker, a falling bauble or a gold-outlined bonus target.</dd>
+      <dt>Fix <kbd>3</kbd></dt><dd>Repair dark bulbs and cracked decorations.</dd>
+    </dl>
+    <p>Keep Whack away from the crew’s ladders. On harder rounds, fill every repair dot and wait for any countdown bar before tapping again.</p>
+    <p>Whack the witch until her hit dots fill to break her broom. If she drops a bomb, Whack it to burst it or Save it for fireworks. A missed bomb summons goblins.</p>
+    <p>In bonus rounds, Whack bombs and Save presents for fireworks. On Easy, a saved bomb just bursts. On Normal and Hard, it costs points and destroys nearby presents.</p>
+    <p>Save or Fix Santa’s sleigh to fill its dots and earn points. A final Fix launches a rocket boost and extra gifts. Saved presents during a tree stage go under the tree.</p>
+    <p>Click or tap a tool, then its target. On a keyboard, focus the field, use the arrow keys to pick a target, and press Enter.</p>
+    <form method="dialog"><button class="primary">Got it</button></form>
+  </dialog>
+</body>
+</html>
