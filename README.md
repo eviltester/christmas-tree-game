@@ -4,6 +4,20 @@ Light the tree, save the crew, and beat the clock across four Christmas scenes a
 
 Created with GPT-6.2 Sol in Codex. Game design by Alan Richardson, December 2026. [eviltester.com](https://eviltester.com)
 
+## Screenshots
+
+### Rescue at Cabin Fir
+
+![A worker calls for help from a wobbling ladder as the crew decorates Cabin Fir.](assets/screenshots/cabin-fir-rescue.png)
+
+### Goblin attack in Town Square
+
+![Two axe-wielding goblins approach the partially lit tree in Town Square.](assets/screenshots/town-square-goblin-raid.png)
+
+### Present drop on mobile
+
+![A portrait phone view of the bonus round with falling presents, fireworks, and the tools below the playfield.](assets/screenshots/mobile-bonus-round.png)
+
 ## Run locally
 
 From this folder, run `python -m http.server 8000` and open [the game](http://localhost:8000). The game runs in the browser with no build step. For a phone on the same network, open port 8000 on the computer’s local network address.
@@ -41,3 +55,9 @@ On Normal, workers warn you the first time you Whack a ladder in passes I and II
 - **Python’s built-in HTTP server** for local development and **Playwright** for desktop mouse and emulated mobile touch checks.
 - **Git and GitHub** for source control and **GitHub Pages** for hosting the playable game.
 - **Silkscreen** for the pixel lettering. [Font license](assets/font-license.txt)
+
+## License
+
+Christmas Tree Light Up is released under the MIT License. [MIT License](LICENSE)
+
+The bundled Silkscreen font is distributed under the SIL Open Font License 1.1. [Silkscreen font license](assets/font-license.txt)
